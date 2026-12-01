@@ -25,6 +25,7 @@
 
   let currentSettings = cfg.normalizeSettings(cfg.DEFAULT_SETTINGS);
   let activeTabContext = null;
+  let currentUsageMinutes = 0;
   let frictionUnlocked = false;
   let pendingChange = null;
   let holdFrame = null;
@@ -34,6 +35,7 @@
   const els = {
     masterToggle: document.getElementById("master-toggle"),
     statusPill: document.getElementById("status-pill"),
+    statusText: document.getElementById("status-text"),
     savePill: document.getElementById("save-pill"),
     activeSummary: document.getElementById("active-summary"),
     pausedBanner: document.getElementById("paused-banner"),
@@ -51,6 +53,7 @@
     tabBtns: Array.from(document.querySelectorAll(".tab-btn")),
     tabPanels: Array.from(document.querySelectorAll(".tab-panel")),
     shieldsCountBadge: document.getElementById("shields-count-badge"),
+    liveYtPreview: document.getElementById("live-yt-preview"),
     thumbPreview: document.getElementById("thumb-preview"),
     thumbModeHint: document.getElementById("thumb-mode-hint"),
     thumbBtns: Array.from(document.querySelectorAll("[data-thumb]")),
@@ -71,7 +74,9 @@
     toggleMetrics: document.getElementById("toggle-metrics"),
     toggleCleanExtra: document.getElementById("toggle-clean-extra"),
     usageBadge: document.getElementById("usage-badge"),
-    selectDailyLimit: document.getElementById("select-daily-limit"),
+    usageProgressWrap: document.getElementById("usage-progress-wrap"),
+    usageFill: document.getElementById("usage-fill"),
+    limitPills: Array.from(document.querySelectorAll(".limit-pill")),
     resetUsageBtn: document.getElementById("reset-usage-btn"),
     toggleSchedule: document.getElementById("toggle-schedule"),
     scheduleFields: document.getElementById("schedule-fields"),
@@ -193,16 +198,34 @@
       els.contextTrustBtn.classList.toggle("trusted", isTrusted);
       els.contextTrustBtn.classList.toggle("accent", !isTrusted);
     } else {
-      els.contextChannelName.textContent = "YouTube active tab";
+      els.contextChannelName.textContent = "YouTube";
       els.contextTrustBtn.hidden = true;
     }
+  }
+
+  function renderUsageProgress() {
+    const limit = currentSettings.dailyLimitMinutes || 0;
+    if (limit <= 0) {
+      els.usageBadge.textContent = `${currentUsageMinutes}m today`;
+      els.usageProgressWrap.hidden = true;
+      return;
+    }
+
+    els.usageBadge.textContent = `${currentUsageMinutes}m / ${limit}m`;
+    els.usageProgressWrap.hidden = false;
+    const pct = Math.min(100, Math.round((currentUsageMinutes / limit) * 100));
+    els.usageFill.style.width = pct + "%";
+    els.usageFill.classList.toggle("warn", pct >= 75 && pct < 100);
+    els.usageFill.classList.toggle("full", pct >= 100);
   }
 
   function render() {
     const s = currentSettings;
 
+    document.body.dataset.theme = s.enabled ? s.activePreset : "paused";
+
     els.masterToggle.checked = s.enabled;
-    els.statusPill.textContent = s.enabled ? "Active" : "Paused";
+    els.statusText.textContent = s.enabled ? "Active" : "Paused";
     els.statusPill.classList.toggle("paused", !s.enabled);
     els.pausedBanner.hidden = s.enabled;
     els.controlsBody.classList.toggle("disabled", !s.enabled);
@@ -221,6 +244,8 @@
     });
 
     els.thumbPreview.dataset.mode = s.thumbnailMode;
+    els.liveYtPreview.dataset.calm = String(s.deClickbaitTitles);
+    els.liveYtPreview.dataset.metrics = String(!s.hideMetrics);
     els.thumbModeHint.textContent = THUMB_HINTS[s.thumbnailMode] || THUMB_HINTS.blur;
     els.thumbBtns.forEach((btn) => {
       btn.classList.toggle("active", s.thumbnailMode === btn.dataset.thumb);
@@ -245,14 +270,13 @@
     });
 
     // Rules tab
-    const limitVal = String(s.dailyLimitMinutes || 0);
-    if (!Array.from(els.selectDailyLimit.options).some((o) => o.value === limitVal)) {
-      const opt = document.createElement("option");
-      opt.value = limitVal;
-      opt.textContent = `${limitVal} minutes / day`;
-      els.selectDailyLimit.appendChild(opt);
-    }
-    els.selectDailyLimit.value = limitVal;
+    const limitVal = Number(s.dailyLimitMinutes || 0);
+    els.limitPills.forEach((btn) => {
+      const isMatch = Number(btn.dataset.limit) === limitVal;
+      btn.classList.toggle("active", isMatch);
+      btn.setAttribute("aria-pressed", String(isMatch));
+    });
+    renderUsageProgress();
 
     els.toggleSchedule.checked = s.scheduleEnabled;
     els.scheduleFields.classList.toggle("dimmed", !s.scheduleEnabled);
@@ -375,15 +399,15 @@
     chrome.storage.local.get(cfg.USAGE_STORAGE_KEY, (res) => {
       if (chrome.runtime && chrome.runtime.lastError) return;
       const usage = (res && res[cfg.USAGE_STORAGE_KEY]) || {};
-      const mins = usage.date === today ? Math.floor((usage.seconds || 0) / 60) : 0;
-      els.usageBadge.textContent = `Today: ${mins}m`;
+      currentUsageMinutes = usage.date === today ? Math.floor((usage.seconds || 0) / 60) : 0;
+      renderUsageProgress();
     });
   }
 
   function queryActiveTabContext() {
     if (typeof chrome === "undefined" || !chrome.tabs) return;
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      if (chrome.runtime && chrome.runtime.lastError || !tabs || !tabs[0] || !tabs[0].id) return;
+      if ((chrome.runtime && chrome.runtime.lastError) || !tabs || !tabs[0] || !tabs[0].id) return;
       const tabId = tabs[0].id;
       chrome.tabs.sendMessage(tabId, { type: "YTB_GET_PAGE_CONTEXT" }, (resp) => {
         if (chrome.runtime && chrome.runtime.lastError) return;
@@ -478,8 +502,10 @@
   });
 
   // Rules & Time
-  els.selectDailyLimit.addEventListener("change", () => {
-    proposeUpdate({ dailyLimitMinutes: Number(els.selectDailyLimit.value) });
+  els.limitPills.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      proposeUpdate({ dailyLimitMinutes: Number(btn.dataset.limit) });
+    });
   });
 
   els.resetUsageBtn.addEventListener("click", () => {
@@ -488,7 +514,8 @@
     chrome.storage.local.set(
       { [cfg.USAGE_STORAGE_KEY]: { date: today, seconds: 0, snoozeBonusSeconds: 0, lastTickAt: 0 } },
       () => {
-        refreshUsageBadge();
+        currentUsageMinutes = 0;
+        renderUsageProgress();
         flashSavedIndicator("Reset");
       }
     );
