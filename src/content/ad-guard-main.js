@@ -30,7 +30,14 @@
   }
 
   function stripAdKeys(obj) {
-    if (!obj || typeof obj !== "object" || Array.isArray(obj) || Object.isFrozen(obj)) {
+    if (!obj || typeof obj !== "object" || Object.isFrozen(obj)) {
+      return obj;
+    }
+
+    if (Array.isArray(obj)) {
+      for (let i = 0; i < obj.length && i < 16; i += 1) {
+        stripAdKeys(obj[i]);
+      }
       return obj;
     }
 
@@ -46,20 +53,30 @@
     return obj;
   }
 
-  function sanitizeIfRelevant(data) {
-    if (!data || typeof data !== "object" || Array.isArray(data)) {
-      return data;
+  function hasAdFields(data, depth = 0) {
+    if (!data || typeof data !== "object" || depth > 2) return false;
+    if (Array.isArray(data)) {
+      for (let i = 0; i < data.length && i < 16; i += 1) {
+        if (hasAdFields(data[i], depth + 1)) return true;
+      }
+      return false;
     }
     if (
-      !("adPlacements" in data) &&
-      !("playerAds" in data) &&
-      !("adSlots" in data) &&
-      !("adBreakHeartbeatParams" in data) &&
-      !("playerResponse" in data)
+      "adPlacements" in data ||
+      "playerAds" in data ||
+      "adSlots" in data ||
+      "adBreakHeartbeatParams" in data
     ) {
-      return data;
+      return true;
     }
-    if (!isAdRemovalActive()) {
+    if (data.playerResponse && typeof data.playerResponse === "object") {
+      return hasAdFields(data.playerResponse, depth + 1);
+    }
+    return false;
+  }
+
+  function sanitizeIfRelevant(data) {
+    if (!hasAdFields(data) || !isAdRemovalActive()) {
       return data;
     }
     return stripAdKeys(data);
@@ -87,7 +104,23 @@
     sanitizeIfRelevant(initialDesc.value);
   }
 
-  // Only inspect fetch() JSON responses from /youtubei/v1/player (never hijack global JSON.parse)
+  // Fast SIMD pre-filter on JSON.parse catches /get_watch streams, XHR, and text() fetches
+  JSON.parse = function (...args) {
+    const parsed = nativeJsonParse.apply(this, args);
+    const rawText = args[0];
+    if (
+      typeof rawText === "string" &&
+      rawText.length > 200 &&
+      (rawText.includes('"adPlacements"') ||
+        rawText.includes('"playerAds"') ||
+        rawText.includes('"adSlots"'))
+    ) {
+      return sanitizeIfRelevant(parsed);
+    }
+    return parsed;
+  };
+
+  // Also strip Response.prototype.json for /youtubei/v1/player and /youtubei/v1/get_watch
   if (
     typeof Response !== "undefined" &&
     Response.prototype &&
@@ -97,7 +130,10 @@
     Response.prototype.json = function (...args) {
       const respUrl = this && typeof this.url === "string" ? this.url : "";
       const promise = origRespJson.apply(this, args);
-      if (!respUrl.includes("/youtubei/v1/player")) {
+      if (
+        !respUrl.includes("/youtubei/v1/player") &&
+        !respUrl.includes("/youtubei/v1/get_watch")
+      ) {
         return promise;
       }
       return promise.then((data) => sanitizeIfRelevant(data));
