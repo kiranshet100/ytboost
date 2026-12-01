@@ -6,9 +6,11 @@
   <title>YTBoost Settings</title>
   <link rel="stylesheet" href="popup.css" />
 </head>
-<body>
+<body data-theme="study">
+  <div class="ambient-glow" aria-hidden="true"></div>
+
   <div class="app">
-    <!-- Top Sticky Header -->
+    <!-- Hero Header -->
     <header class="header">
       <div class="brand">
         <div class="logo" aria-hidden="true">
@@ -17,17 +19,20 @@
             <path d="m9 12 2 2 4-4" />
           </svg>
         </div>
-        <div>
+        <div class="brand-text">
           <div class="title-row">
             <h1>YTBoost</h1>
-            <span id="status-pill" class="status-pill">Active</span>
+            <span id="status-pill" class="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="status-text">Active</span>
+            </span>
             <span id="save-pill" class="save-pill" aria-live="polite" hidden>Saved</span>
           </div>
-          <p id="active-summary" class="subtitle">Loading shields…</p>
+          <p id="active-summary" class="subtitle">Loading focus profile…</p>
         </div>
       </div>
 
-      <label class="switch" title="Turn YTBoost on or off" aria-label="Master power switch">
+      <label class="switch master" title="Turn YTBoost on or off" aria-label="Master power switch">
         <input id="master-toggle" type="checkbox" />
         <span class="slider"></span>
       </label>
@@ -36,8 +41,8 @@
     <!-- Sticky Friction Unlock Banner -->
     <div id="friction-banner" class="friction-banner" role="alert" hidden>
       <div class="friction-copy">
-        <strong>Lock is protecting your focus</strong>
-        <span>Hold button for 3 seconds to allow weakening shields</span>
+        <strong>Willpower Lock active</strong>
+        <span>Hold for 3s to allow turning shields down</span>
       </div>
       <button id="unlock-hold-btn" type="button" class="hold-btn">
         <span id="hold-progress" class="hold-progress"></span>
@@ -47,15 +52,18 @@
 
     <!-- Paused Quick Resume Callout -->
     <div id="paused-banner" class="paused-banner" hidden>
-      <span>YTBoost is paused on YouTube right now.</span>
-      <button id="resume-btn" type="button" class="resume-btn">Resume</button>
+      <div class="paused-copy">
+        <span class="paused-dot" aria-hidden="true"></span>
+        <span>YouTube protections are paused</span>
+      </div>
+      <button id="resume-btn" type="button" class="resume-btn">Resume Focus</button>
     </div>
 
-    <!-- Contextual Channel Trust Bar (only shown on YouTube video/channel tabs) -->
+    <!-- Contextual Channel Trust Bar (only shown on active YouTube tabs) -->
     <div id="channel-context-bar" class="context-bar" hidden>
       <div class="context-copy">
-        <span class="context-label">Current channel</span>
-        <strong id="context-channel-name">@channel</strong>
+        <span class="context-label">Active Tab</span>
+        <strong id="context-channel-name">YouTube</strong>
       </div>
       <div class="context-actions">
         <button id="context-peek-btn" type="button" class="mini-btn" title="Shortcut: Alt+Shift+B">Peek</button>
@@ -63,17 +71,34 @@
       </div>
     </div>
 
-    <!-- One-Click Focus Profiles -->
+    <!-- Focus Mode Cards -->
     <section class="presets" aria-label="Quick focus profiles">
       <button type="button" class="preset-btn" data-preset="light">
+        <span class="preset-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </span>
         <span class="preset-name">Light</span>
         <span class="preset-hint">Blur + Clean</span>
       </button>
       <button type="button" class="preset-btn" data-preset="study">
+        <span class="preset-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="4" />
+          </svg>
+        </span>
         <span class="preset-name">Study</span>
-        <span class="preset-hint">No Feeds</span>
+        <span class="preset-hint">Deep Focus</span>
       </button>
       <button type="button" class="preset-btn" data-preset="lockdown">
+        <span class="preset-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+        </span>
         <span class="preset-name">Lockdown</span>
         <span class="preset-hint">Strict + Lock</span>
       </button>
@@ -120,7 +145,8 @@
     <main id="controls-body" class="controls">
       <!-- Tab 1: Core Controls -->
       <section id="panel-core" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-core">
-        <div class="card">
+        <!-- Thumbnails + Live Video Card Preview -->
+        <div class="card hero-card">
           <div class="card-head">
             <div class="card-title-group">
               <span class="icon-box" aria-hidden="true">
@@ -132,13 +158,30 @@
               </span>
               <div>
                 <h2>Video Thumbnails</h2>
-                <p id="thumb-mode-hint" class="card-desc">Hide clickbait cover images</p>
+                <p id="thumb-mode-hint" class="card-desc">Thumbnails blurred to reduce clickbait</p>
               </div>
             </div>
+            <kbd class="kbd-pill" title="Toggle temporary Peek on active tab">Alt+Shift+B</kbd>
+          </div>
 
-            <div id="thumb-preview" class="thumb-preview" data-mode="blur" aria-hidden="true">
+          <!-- Realistic Interactive Mini YouTube Card Preview -->
+          <div id="live-yt-preview" class="yt-preview-card" data-calm="false" data-metrics="true" aria-hidden="true">
+            <div id="thumb-preview" class="thumb-preview" data-mode="blur">
               <div class="thumb-preview-art"></div>
+              <div class="thumb-blank-mark">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </div>
               <span class="thumb-preview-time">12:04</span>
+            </div>
+            <div class="yt-preview-meta">
+              <div id="preview-title" class="yt-preview-title">WHY THIS CHANGED EVERYTHING!!</div>
+              <div class="yt-preview-sub">
+                <span>Focus Academy</span>
+                <span class="yt-preview-views"> · 2.4M views</span>
+                <span> · 2d ago</span>
+              </div>
             </div>
           </div>
 
@@ -149,26 +192,26 @@
           </div>
 
           <div id="thumb-suboptions" class="suboptions">
-            <label class="toggle-row compact">
-              <span>Stop video preview on hover</span>
+            <label class="toggle-row compact hoverable">
+              <span>Stop animated preview on hover</span>
               <span class="switch small">
                 <input id="toggle-hide-previews" type="checkbox" />
                 <span class="slider"></span>
               </span>
             </label>
-            <label class="toggle-row compact">
-              <span>Peek thumbnail on hover</span>
+            <label class="toggle-row compact hoverable">
+              <span>Peek original thumbnail on hover</span>
               <span class="switch small">
                 <input id="toggle-reveal-hover" type="checkbox" />
                 <span class="slider"></span>
               </span>
             </label>
-            <div class="shortcut-hint">Quick Peek shortcut: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd></div>
           </div>
         </div>
 
+        <!-- Shorts Card -->
         <div class="card">
-          <label class="toggle-row">
+          <label class="toggle-row hoverable">
             <div class="card-title-group">
               <span class="icon-box rose" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -177,7 +220,7 @@
               </span>
               <div>
                 <span class="row-title">Remove YouTube Shorts</span>
-                <span class="row-desc">Hides Shorts everywhere on YouTube</span>
+                <span class="row-desc">Clears Shorts from feeds, search &amp; sidebar</span>
               </div>
             </div>
             <span class="switch">
@@ -187,7 +230,7 @@
           </label>
 
           <div id="shorts-action-wrap" class="suboptions">
-            <div class="sub-label">If you open a Shorts link directly:</div>
+            <div class="sub-label">When opening a direct /shorts/ link:</div>
             <div class="segmented" role="group" aria-label="Direct Shorts link behavior">
               <button type="button" class="seg-btn" data-shorts-action="redirect">Normal Player</button>
               <button type="button" class="seg-btn" data-shorts-action="block">Block</button>
@@ -196,9 +239,10 @@
           </div>
         </div>
 
+        <!-- Playables & Ads Card -->
         <div class="card">
           <div class="toggle-list">
-            <label class="toggle-row">
+            <label class="toggle-row hoverable">
               <div class="card-title-group">
                 <span class="icon-box amber" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -220,7 +264,7 @@
               </span>
             </label>
 
-            <label class="toggle-row">
+            <label class="toggle-row hoverable">
               <div class="card-title-group">
                 <span class="icon-box emerald" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -230,7 +274,7 @@
                 </span>
                 <div>
                   <span class="row-title">Block Ads</span>
-                  <span class="row-desc">Skips video ads &amp; hides banners</span>
+                  <span class="row-desc">Skips video ads &amp; clears banners</span>
                 </div>
               </div>
               <span class="switch">
@@ -245,8 +289,9 @@
       <!-- Tab 2: Focus Shields -->
       <section id="panel-shields" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-shields" hidden>
         <div class="card">
+          <div class="section-eyebrow">Feeds &amp; Page Layout</div>
           <div class="toggle-list compact-gap">
-            <label class="toggle-row">
+            <label class="toggle-row hoverable">
               <div>
                 <span class="row-title">Hide Home Feed</span>
                 <span class="row-desc">Start with Search instead of endless scroll</span>
@@ -257,10 +302,10 @@
               </span>
             </label>
 
-            <label class="toggle-row">
+            <label class="toggle-row hoverable">
               <div>
                 <span class="row-title">Hide "Up Next" Sidebar</span>
-                <span class="row-desc">Keep playlists &amp; chapters, hide recommendations</span>
+                <span class="row-desc">Keeps playlists &amp; chapters, hides recommendations</span>
               </div>
               <span class="switch">
                 <input id="toggle-sidebar" type="checkbox" />
@@ -268,18 +313,18 @@
               </span>
             </label>
 
-            <label class="toggle-row">
+            <label class="toggle-row hoverable">
               <div>
-                <span class="row-title">Stop Autoplay &amp; End Cards</span>
-                <span class="row-desc">Prevents automatic next videos &amp; popups</span>
+                <span class="row-title">Clean Sidebar &amp; Posts</span>
+                <span class="row-desc">Hides Explore, Trending, Mixes &amp; Community posts</span>
               </div>
               <span class="switch">
-                <input id="toggle-endscreens" type="checkbox" />
+                <input id="toggle-clean-extra" type="checkbox" />
                 <span class="slider"></span>
               </span>
             </label>
 
-            <label class="toggle-row">
+            <label class="toggle-row hoverable">
               <div>
                 <span class="row-title">Hide Comments</span>
                 <span class="row-desc">Stay focused on the video you opened</span>
@@ -289,8 +334,24 @@
                 <span class="slider"></span>
               </span>
             </label>
+          </div>
+        </div>
 
-            <label class="toggle-row">
+        <div class="card">
+          <div class="section-eyebrow">Attention &amp; Psychological Triggers</div>
+          <div class="toggle-list compact-gap">
+            <label class="toggle-row hoverable">
+              <div>
+                <span class="row-title">Stop Autoplay &amp; End Cards</span>
+                <span class="row-desc">Prevents auto-next queues &amp; floating cards</span>
+              </div>
+              <span class="switch">
+                <input id="toggle-endscreens" type="checkbox" />
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <label class="toggle-row hoverable">
               <div>
                 <span class="row-title">Hide Bell &amp; Live Chat</span>
                 <span class="row-desc">Removes red notification dots &amp; stream chat</span>
@@ -301,7 +362,7 @@
               </span>
             </label>
 
-            <label class="toggle-row">
+            <label class="toggle-row hoverable">
               <div>
                 <span class="row-title">Calm Video Titles</span>
                 <span class="row-desc">Turns ALL-CAPS clickbait into lowercase</span>
@@ -312,24 +373,13 @@
               </span>
             </label>
 
-            <label class="toggle-row">
+            <label class="toggle-row hoverable">
               <div>
                 <span class="row-title">Hide View &amp; Sub Counts</span>
-                <span class="row-desc">Removes view counts &amp; subscriber badges</span>
+                <span class="row-desc">Removes social-proof numbers &amp; sub badges</span>
               </div>
               <span class="switch">
                 <input id="toggle-metrics" type="checkbox" />
-                <span class="slider"></span>
-              </span>
-            </label>
-
-            <label class="toggle-row">
-              <div>
-                <span class="row-title">Clean Sidebar &amp; Posts</span>
-                <span class="row-desc">Hides Explore, Trending, Mixes &amp; Community posts</span>
-              </div>
-              <span class="switch">
-                <input id="toggle-clean-extra" type="checkbox" />
                 <span class="slider"></span>
               </span>
             </label>
@@ -343,28 +393,35 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <h2>Daily Watch Limit</h2>
-              <p class="card-desc">Shows a break reminder after your daily budget</p>
+              <h2>Daily Watch Budget</h2>
+              <p class="card-desc">Gentle break screen at your limit</p>
             </div>
-            <span id="usage-badge" class="tag">Today: 0m</span>
+            <div class="usage-right">
+              <span id="usage-badge" class="tag">0m today</span>
+              <button id="reset-usage-btn" type="button" class="link-btn">Reset</button>
+            </div>
           </div>
-          <div class="inline-row">
-            <select id="select-daily-limit" class="field-select" aria-label="Daily watch limit">
-              <option value="0">Off (No limit)</option>
-              <option value="15">15 minutes / day</option>
-              <option value="30">30 minutes / day</option>
-              <option value="45">45 minutes / day</option>
-              <option value="60">60 minutes / day</option>
-              <option value="90">90 minutes / day</option>
-              <option value="120">120 minutes / day</option>
-            </select>
-            <button id="reset-usage-btn" type="button" class="mini-btn">Reset Today</button>
+
+          <div class="limit-pills" role="group" aria-label="Daily watch limit">
+            <button type="button" class="limit-pill" data-limit="0">Off</button>
+            <button type="button" class="limit-pill" data-limit="15">15m</button>
+            <button type="button" class="limit-pill" data-limit="30">30m</button>
+            <button type="button" class="limit-pill" data-limit="45">45m</button>
+            <button type="button" class="limit-pill" data-limit="60">1h</button>
+            <button type="button" class="limit-pill" data-limit="90">1.5h</button>
+            <button type="button" class="limit-pill" data-limit="120">2h</button>
+          </div>
+
+          <div id="usage-progress-wrap" class="usage-progress-wrap" hidden>
+            <div class="usage-track">
+              <div id="usage-fill" class="usage-fill"></div>
+            </div>
           </div>
         </div>
 
         <!-- Focus Schedule -->
         <div class="card">
-          <label class="toggle-row">
+          <label class="toggle-row hoverable">
             <div>
               <span class="row-title">Focus Schedule</span>
               <span class="row-desc">Auto-switch profile during study/work hours</span>
@@ -386,7 +443,7 @@
                 <input id="input-sched-end" type="time" class="field-input" />
               </label>
               <label class="field-group">
-                <span>Active</span>
+                <span>Profile</span>
                 <select id="select-sched-preset" class="field-select compact">
                   <option value="study">Study</option>
                   <option value="lockdown">Lockdown</option>
@@ -449,7 +506,7 @@
 
         <!-- Willpower Lock & Backup -->
         <div class="card">
-          <label class="toggle-row">
+          <label class="toggle-row hoverable">
             <div>
               <span class="row-title">3-Second Willpower Lock</span>
               <span class="row-desc">Requires holding 3s before weakening shields</span>

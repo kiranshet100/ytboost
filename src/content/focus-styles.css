@@ -362,12 +362,15 @@
 
 #ytb-focus-home {
   display: none;
-  width: min(560px, calc(100% - 32px));
-  margin: 72px auto 32px;
-  padding: 28px 26px;
-  border-radius: 16px;
+  width: min(540px, calc(100% - 32px));
+  margin: 76px auto 32px;
+  padding: 32px 28px;
+  border-radius: 18px;
   background: var(--ytb-card-bg);
   border: 1px solid var(--ytb-card-border);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
   color: var(--ytb-card-text);
   font-family: "YouTube Sans", "Roboto", system-ui, sans-serif;
   text-align: center;
