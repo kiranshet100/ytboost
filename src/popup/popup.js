@@ -34,8 +34,6 @@
 
   const els = {
     masterToggle: document.getElementById("master-toggle"),
-    statusPill: document.getElementById("status-pill"),
-    statusText: document.getElementById("status-text"),
     savePill: document.getElementById("save-pill"),
     activeSummary: document.getElementById("active-summary"),
     pausedBanner: document.getElementById("paused-banner"),
@@ -196,7 +194,6 @@
       els.contextTrustBtn.hidden = false;
       els.contextTrustBtn.textContent = isTrusted ? "Trusted ✓" : "Trust Channel";
       els.contextTrustBtn.classList.toggle("trusted", isTrusted);
-      els.contextTrustBtn.classList.toggle("accent", !isTrusted);
     } else {
       els.contextChannelName.textContent = "YouTube";
       els.contextTrustBtn.hidden = true;
@@ -222,19 +219,17 @@
   function render() {
     const s = currentSettings;
 
-    document.body.dataset.theme = s.enabled ? s.activePreset : "paused";
+    document.body.dataset.paused = String(!s.enabled);
 
     els.masterToggle.checked = s.enabled;
-    els.statusText.textContent = s.enabled ? "Active" : "Paused";
-    els.statusPill.classList.toggle("paused", !s.enabled);
     els.pausedBanner.hidden = s.enabled;
     els.controlsBody.classList.toggle("disabled", !s.enabled);
 
     const totalActive = countActiveProtections(s);
     const presetLabel = s.activePreset.charAt(0).toUpperCase() + s.activePreset.slice(1);
     els.activeSummary.textContent = s.enabled
-      ? `${totalActive} protection${totalActive === 1 ? "" : "s"} on · ${presetLabel}`
-      : "Protection paused on YouTube";
+      ? `${presetLabel} · ${totalActive} shield${totalActive === 1 ? "" : "s"} active`
+      : "Paused on YouTube";
 
     const shieldsOnCount = FOCUS_SHIELD_KEYS.filter((k) => s[k]).length;
     els.shieldsCountBadge.textContent = `${shieldsOnCount}/${FOCUS_SHIELD_KEYS.length}`;
