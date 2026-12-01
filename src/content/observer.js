@@ -10,13 +10,16 @@
   let adSkipTimer = null;
   let usageTimer = null;
   let priorAdAudioState = null;
+  let lastSkipClickAt = 0;
 
   const SKIP_BUTTON_SELECTORS = [
     "button.ytp-skip-ad-button",
     "button.ytp-ad-skip-button",
     "button.ytp-ad-skip-button-modern",
+    ".ytp-ad-skip-button-container button",
     ".ytp-ad-skip-button-slot button",
-    ".ytp-ad-survey-interstitial-action-button"
+    ".ytp-ad-survey-interstitial-action-button",
+    'button[id^="skip-button"]'
   ].join(", ");
 
   const METRIC_TEXT_RE =
@@ -473,6 +476,28 @@
     priorAdAudioState = null;
   }
 
+  function clickSkipButtons() {
+    const now = Date.now();
+    if (now - lastSkipClickAt < 250) return;
+
+    let clicked = false;
+    document.querySelectorAll(SKIP_BUTTON_SELECTORS).forEach((btn) => {
+      if (btn && !btn.disabled && typeof btn.click === "function") {
+        btn.click();
+        clicked = true;
+      }
+    });
+    if (clicked) {
+      lastSkipClickAt = now;
+    }
+  }
+
+  function isPlayerShowingAd(player) {
+    return (
+      player.classList.contains("ad-showing") || player.classList.contains("ad-interrupting")
+    );
+  }
+
   function handlePlayerAds() {
     const settings = getSettings();
     const player = document.getElementById("movie_player");
@@ -482,41 +507,48 @@
     }
 
     const video = player.querySelector("video.html5-main-video");
-    const isAdShowing =
-      player.classList.contains("ad-showing") || player.classList.contains("ad-interrupting");
+    if (!settings.enabled || !settings.removeAds || !isPlayerShowingAd(player)) {
+      stopAdSkipLoop();
+      restoreAudioState(video);
+      return;
+    }
 
-    if (!settings.enabled || !settings.removeAds || !isAdShowing) {
+    if (video && !priorAdAudioState) {
+      priorAdAudioState = {
+        muted: video.muted,
+        rate: video.playbackRate || 1
+      };
+    }
+
+    clickSkipButtons();
+
+    // Re-check immediately in case clicking Skip already exited the ad.
+    if (!isPlayerShowingAd(player)) {
       stopAdSkipLoop();
       restoreAudioState(video);
       return;
     }
 
     if (video) {
-      if (!priorAdAudioState) {
-        priorAdAudioState = {
-          muted: video.muted,
-          rate: video.playbackRate || 1
-        };
-      }
       video.muted = true;
 
-      const skipBtn = document.querySelector(SKIP_BUTTON_SELECTORS);
-      if (skipBtn && typeof skipBtn.click === "function") {
-        skipBtn.click();
+      if (video.paused) {
+        video.play().catch(() => {});
       }
 
-      if (Number.isFinite(video.duration) && video.duration > 0.2) {
-        if (video.currentTime < video.duration - 0.1) {
-          video.currentTime = video.duration;
+      if (video.readyState >= 1 && Number.isFinite(video.duration) && video.duration > 0.3) {
+        if (video.playbackRate < 16) {
+          video.playbackRate = 16;
         }
-      }
-      if (video.playbackRate < 16) {
-        video.playbackRate = 16;
+        const targetTime = Math.max(0, video.duration - 0.05);
+        if (video.currentTime < targetTime) {
+          video.currentTime = targetTime;
+        }
       }
     }
 
     if (adSkipTimer === null) {
-      adSkipTimer = window.setInterval(handlePlayerAds, 180);
+      adSkipTimer = window.setInterval(handlePlayerAds, 50);
     }
   }
 
