@@ -488,10 +488,48 @@
     }
   }
 
+  function readRateEntry(store) {
+    try {
+      const raw = store.getItem("yt-player-playback-rate");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      const rate = Number(parsed && parsed.data);
+      if (!Number.isFinite(rate) || rate < 0.25 || rate > 4) return null;
+      return { rate, creation: Number(parsed && parsed.creation) || 0 };
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function getStoredYoutubePlaybackRate() {
+    const sess =
+      typeof window.sessionStorage !== "undefined" ? readRateEntry(window.sessionStorage) : null;
+    const loc =
+      typeof window.localStorage !== "undefined" ? readRateEntry(window.localStorage) : null;
+    if (sess && loc) return sess.creation >= loc.creation ? sess.rate : loc.rate;
+    if (sess) return sess.rate;
+    if (loc) return loc.rate;
+    return null;
+  }
+
+  function syncPlaybackRateFromSetting(targetVideo) {
+    const player = document.getElementById("movie_player");
+    if (player && isPlayerShowingAd(player)) return;
+
+    const video = targetVideo || (player && player.querySelector("video.html5-main-video"));
+    if (!video) return;
+
+    const storedRate = getStoredYoutubePlaybackRate();
+    if (storedRate !== null && Math.abs(video.playbackRate - storedRate) > 0.01) {
+      video.playbackRate = storedRate;
+    }
+  }
+
   function restoreAudioState(video) {
     if (!priorAdAudioState || !video) return;
     video.muted = priorAdAudioState.muted;
-    video.playbackRate = priorAdAudioState.rate;
+    const preferredRate = getStoredYoutubePlaybackRate();
+    video.playbackRate = preferredRate !== null ? preferredRate : priorAdAudioState.rate;
     priorAdAudioState = null;
   }
 
@@ -573,15 +611,25 @@
 
   function ensurePlayerAdObserver() {
     const player = document.getElementById("movie_player");
-    if (!player || player.dataset.ytbAdWatched === "true") return;
+    if (!player) return;
 
-    player.dataset.ytbAdWatched = "true";
+    if (player.dataset.ytbAdWatched !== "true") {
+      player.dataset.ytbAdWatched = "true";
+      const playerObserver = new MutationObserver(handlePlayerAds);
+      playerObserver.observe(player, {
+        attributes: true,
+        attributeFilter: ["class"]
+      });
+    }
 
-    const playerObserver = new MutationObserver(handlePlayerAds);
-    playerObserver.observe(player, {
-      attributes: true,
-      attributeFilter: ["class"]
-    });
+    const video = player.querySelector("video.html5-main-video");
+    if (video && video.dataset.ytbSpeedWatched !== "true") {
+      video.dataset.ytbSpeedWatched = "true";
+      const onVideoReady = () => syncPlaybackRateFromSetting(video);
+      video.addEventListener("loadedmetadata", onVideoReady);
+      video.addEventListener("loadeddata", onVideoReady);
+      video.addEventListener("playing", onVideoReady);
+    }
   }
 
   function togglePeekMode(forceState) {
@@ -794,6 +842,7 @@
     dismissEnforcementDialogs();
     ensurePlayerAdObserver();
     handlePlayerAds();
+    syncPlaybackRateFromSetting();
     evaluateDailyLimit(0);
   }
 
@@ -846,6 +895,7 @@
   }
 
   window.addEventListener("yt-navigate-start", (event) => {
+    priorAdAudioState = null;
     const nextUrlStr = event && event.detail && event.detail.url;
     if (typeof nextUrlStr !== "string") return;
     try {
@@ -865,7 +915,13 @@
   window.addEventListener("yt-page-data-updated", runAllChecks);
   window.addEventListener("popstate", runAllChecks);
   window.addEventListener("ytb-settings-updated", runAllChecks);
-  document.addEventListener("visibilitychange", () => evaluateDailyLimit(0));
+  document.addEventListener("visibilitychange", () => {
+    evaluateDailyLimit(0);
+    if (document.visibilityState === "visible") {
+      syncPlaybackRateFromSetting();
+      window.setTimeout(() => syncPlaybackRateFromSetting(), 150);
+    }
+  });
   document.addEventListener("click", handleRestrictedClickCapture, true);
 
   if (typeof chrome !== "undefined") {
