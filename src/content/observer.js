@@ -11,6 +11,7 @@
   let usageTimer = null;
   let priorAdAudioState = null;
   let lastSkipClickAt = 0;
+  let pendingMutationRoots = new Set();
 
   const SKIP_BUTTON_SELECTORS = [
     "button.ytp-skip-ad-button",
@@ -214,6 +215,23 @@
     });
   }
 
+  function queryAcrossRoots(roots, selector) {
+    if (!roots) {
+      return Array.from(document.querySelectorAll(selector));
+    }
+    const results = new Set();
+    roots.forEach((root) => {
+      if (!root || root.nodeType !== 1) return;
+      if (typeof root.matches === "function" && root.matches(selector)) {
+        results.add(root);
+      }
+      if (typeof root.querySelectorAll === "function") {
+        root.querySelectorAll(selector).forEach((el) => results.add(el));
+      }
+    });
+    return Array.from(results);
+  }
+
   function toggleHiddenGroup(attrName, isEnabled, matchFn) {
     if (!isEnabled) {
       document.querySelectorAll(`[${attrName}="true"]`).forEach((el) => {
@@ -224,11 +242,11 @@
     matchFn((el) => el.setAttribute(attrName, "true"));
   }
 
-  function pruneDynamicSections() {
+  function pruneDynamicSections(roots) {
     const settings = getSettings();
 
     toggleHiddenGroup("data-ytb-hidden-shorts", settings.enabled && settings.removeShorts, (hide) => {
-      document.querySelectorAll("ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer").forEach((entry) => {
+      queryAcrossRoots(roots, "ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer").forEach((entry) => {
         const link = entry.querySelector("a#endpoint, a");
         if (!link) return;
         const href = link.getAttribute("href") || "";
@@ -239,7 +257,7 @@
         }
       });
 
-      document.querySelectorAll("yt-tab-shape, tp-yt-paper-tab").forEach((tab) => {
+      queryAcrossRoots(roots, "yt-tab-shape, tp-yt-paper-tab").forEach((tab) => {
         const tabTitle = (tab.getAttribute("tab-title") || "").trim().toLowerCase();
         const text = (tab.textContent || "").trim().toLowerCase();
         if (tabTitle === "shorts" || text === "shorts") {
@@ -247,7 +265,7 @@
         }
       });
 
-      document.querySelectorAll("yt-chip-cloud-chip-renderer").forEach((chip) => {
+      queryAcrossRoots(roots, "yt-chip-cloud-chip-renderer").forEach((chip) => {
         if ((chip.textContent || "").trim().toLowerCase() === "shorts") {
           hide(chip);
         }
@@ -258,9 +276,8 @@
       "data-ytb-hidden-playables",
       settings.enabled && settings.removePlayables,
       (hide) => {
-        document
-          .querySelectorAll("ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer")
-          .forEach((entry) => {
+        queryAcrossRoots(roots, "ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer").forEach(
+          (entry) => {
             const link = entry.querySelector("a#endpoint, a");
             if (!link) return;
             const href = link.getAttribute("href") || "";
@@ -269,17 +286,19 @@
             if (href.startsWith("/playables") || title === "playables" || label === "playables") {
               hide(entry);
             }
-          });
+          }
+        );
 
-        document
-          .querySelectorAll("ytd-rich-shelf-renderer, grid-shelf-view-model, ytd-rich-section-renderer")
-          .forEach((shelf) => {
-            const titleEl = shelf.querySelector("#title, h2, .yt-shelf-header-layout__title");
-            const shelfTitle = (titleEl ? titleEl.textContent : "").trim().toLowerCase();
-            if (shelfTitle === "playables" || shelfTitle === "youtube playables") {
-              hide(shelf);
-            }
-          });
+        queryAcrossRoots(
+          roots,
+          "ytd-rich-shelf-renderer, grid-shelf-view-model, ytd-rich-section-renderer"
+        ).forEach((shelf) => {
+          const titleEl = shelf.querySelector("#title, h2, .yt-shelf-header-layout__title");
+          const shelfTitle = (titleEl ? titleEl.textContent : "").trim().toLowerCase();
+          if (shelfTitle === "playables" || shelfTitle === "youtube playables") {
+            hide(shelf);
+          }
+        });
       }
     );
 
@@ -287,7 +306,7 @@
       "data-ytb-hidden-extra",
       settings.enabled && settings.cleanExploreAndPosts,
       (hide) => {
-        document.querySelectorAll("ytd-guide-section-renderer").forEach((section) => {
+        queryAcrossRoots(roots, "ytd-guide-section-renderer").forEach((section) => {
           const titleEl = section.querySelector("#guide-section-title");
           const sectionTitle = (titleEl ? titleEl.textContent : "").trim().toLowerCase();
           if (sectionTitle === "explore" || sectionTitle === "more from youtube") {
@@ -298,7 +317,7 @@
     );
   }
 
-  function pruneVanityMetrics() {
+  function pruneVanityMetrics(roots) {
     const settings = getSettings();
     const active = settings.enabled && settings.hideMetrics;
     const selector = [
@@ -316,7 +335,7 @@
       return;
     }
 
-    document.querySelectorAll(selector).forEach((span) => {
+    queryAcrossRoots(roots, selector).forEach((span) => {
       const txt = (span.textContent || "").trim();
       if (METRIC_TEXT_RE.test(txt)) {
         span.setAttribute("data-ytb-metric-hidden", "true");
@@ -357,7 +376,7 @@
     return { channelId: "", channelName: "" };
   }
 
-  function updateTrustedChannelState() {
+  function updateTrustedChannelState(roots) {
     const settings = getSettings();
     const trustedSet = new Set(
       Array.isArray(settings.trustedChannels) ? settings.trustedChannels : []
@@ -374,7 +393,7 @@
       return;
     }
 
-    document.querySelectorAll(CARD_SELECTOR).forEach((card) => {
+    queryAcrossRoots(roots, CARD_SELECTOR).forEach((card) => {
       const link = card.querySelector(
         'a[href*="/@"], a[href*="/channel/"], a[href*="/c/"], a[href*="/user/"]'
       );
@@ -387,7 +406,7 @@
     });
   }
 
-  function applyKeywordFilter() {
+  function applyKeywordFilter(roots) {
     const settings = getSettings();
     const keywords = Array.isArray(settings.blockedKeywords) ? settings.blockedKeywords : [];
 
@@ -398,7 +417,7 @@
       return;
     }
 
-    document.querySelectorAll(CARD_SELECTOR).forEach((card) => {
+    queryAcrossRoots(roots, CARD_SELECTOR).forEach((card) => {
       const titleEl = card.querySelector(
         "#video-title, .yt-lockup-metadata-view-model__title, h3"
       );
@@ -789,6 +808,18 @@
       return;
     }
 
+    if (Array.isArray(mutations)) {
+      for (const m of mutations) {
+        if (m.addedNodes) {
+          for (const node of m.addedNodes) {
+            if (node && node.nodeType === 1) {
+              pendingMutationRoots.add(node);
+            }
+          }
+        }
+      }
+    }
+
     if (document.querySelector("tp-yt-paper-dialog[opened] ytd-enforcement-message-view-model")) {
       dismissEnforcementDialogs();
     }
@@ -796,16 +827,22 @@
     if (mutationTimer !== null) return;
     mutationTimer = window.setTimeout(() => {
       mutationTimer = null;
+      const roots =
+        pendingMutationRoots.size > 0 && pendingMutationRoots.size <= 80
+          ? Array.from(pendingMutationRoots)
+          : null;
+      pendingMutationRoots.clear();
+
       updateHomeState();
       disableAutoplayIfNeeded();
       silenceHoverPreviewVideo();
-      pruneDynamicSections();
-      pruneVanityMetrics();
-      updateTrustedChannelState();
-      applyKeywordFilter();
+      pruneDynamicSections(roots);
+      pruneVanityMetrics(roots);
+      updateTrustedChannelState(roots);
+      applyKeywordFilter(roots);
       dismissEnforcementDialogs();
       ensurePlayerAdObserver();
-    }, 280);
+    }, 240);
   }
 
   window.addEventListener("yt-navigate-start", (event) => {
