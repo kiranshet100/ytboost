@@ -1,0 +1,17 @@
+# Build artifacts & packaging
+dist/
+*.zip
+*.crx
+*.pem
+
+# Secrets & environment
+.env
+.env.*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/

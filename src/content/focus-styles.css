@@ -1,0 +1,560 @@
+:root {
+  --ytb-blank-surface: #e4e4e7;
+  --ytb-blank-border: rgba(0, 0, 0, 0.08);
+  --ytb-card-bg: #f4f4f5;
+  --ytb-card-border: rgba(0, 0, 0, 0.1);
+  --ytb-card-text: #18181b;
+  --ytb-card-muted: #52525b;
+  --ytb-btn-bg: #18181b;
+  --ytb-btn-text: #fafafa;
+  --ytb-btn-sec-bg: #e4e4e7;
+  --ytb-btn-sec-text: #18181b;
+}
+
+:root[dark] {
+  --ytb-blank-surface: #18181b;
+  --ytb-blank-border: rgba(255, 255, 255, 0.09);
+  --ytb-card-bg: #141417;
+  --ytb-card-border: rgba(255, 255, 255, 0.1);
+  --ytb-card-text: #f4f4f5;
+  --ytb-card-muted: #a1a1aa;
+  --ytb-btn-bg: #fafafa;
+  --ytb-btn-text: #09090b;
+  --ytb-btn-sec-bg: #27272a;
+  --ytb-btn-sec-text: #f4f4f5;
+}
+
+/* ==========================================================================
+   Option 1: Thumbnail Blur & Blank (bypassed during Peek or Trusted Channel)
+   ========================================================================== */
+
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] ytd-thumbnail #thumbnail,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] ytd-playlist-thumbnail #thumbnail,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] yt-thumbnail-view-model,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] yt-collection-thumbnail-view-model,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] .yt-lockup-view-model__content-image,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] ytm-thumbnail-cover,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] .ytp-videowall-still,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] .ytp-ce-video {
+  overflow: hidden !important;
+}
+
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] ytd-thumbnail img.yt-core-image,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] ytd-thumbnail yt-image img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] ytd-playlist-thumbnail img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] yt-thumbnail-view-model img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] yt-collection-thumbnail-view-model img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] .yt-lockup-view-model__content-image img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] ytd-hero-playlist-thumbnail-renderer img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] ytd-playlist-header-renderer .thumbnail-wrapper img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] ytm-thumbnail-cover img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] ytd-moving-thumbnail-renderer img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] .ytp-videowall-still-image,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] .ytp-ce-covering-image,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] .ytp-suggestion-image {
+  filter: blur(18px) saturate(0.3) !important;
+  transform: scale(1.12) !important;
+  transition: filter 0.16s ease, transform 0.16s ease !important;
+}
+
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"] ytd-video-preview video {
+  filter: blur(22px) saturate(0.3) !important;
+}
+
+/* Blank Mode */
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] ytd-thumbnail #thumbnail,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] ytd-playlist-thumbnail #thumbnail,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] yt-thumbnail-view-model,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] yt-collection-thumbnail-view-model,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] .yt-lockup-view-model__content-image,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] ytm-thumbnail-cover {
+  background-color: var(--ytb-blank-surface) !important;
+  box-shadow: inset 0 0 0 1px var(--ytb-blank-border) !important;
+}
+
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] .ytp-videowall-still,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] .ytp-ce-video {
+  background-color: #18181b !important;
+}
+
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] ytd-thumbnail img.yt-core-image,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] ytd-thumbnail yt-image img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] ytd-playlist-thumbnail img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] yt-thumbnail-view-model img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] yt-collection-thumbnail-view-model img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] .yt-lockup-view-model__content-image img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] ytd-hero-playlist-thumbnail-renderer img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] ytd-playlist-header-renderer .thumbnail-wrapper img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] ytm-thumbnail-cover img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] ytd-moving-thumbnail-renderer img,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] .ytp-videowall-still-image,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] .ytp-ce-covering-image,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] .ytp-suggestion-image {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: opacity 0.14s ease !important;
+}
+
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"] ytd-video-preview video {
+  opacity: 0 !important;
+}
+
+/* Trusted Channel Cards in Feeds / Search */
+:root[data-ytb-enabled="true"] [data-ytb-trusted-card="true"] ytd-thumbnail img,
+:root[data-ytb-enabled="true"] [data-ytb-trusted-card="true"] yt-thumbnail-view-model img,
+:root[data-ytb-enabled="true"] [data-ytb-trusted-card="true"] .yt-lockup-view-model__content-image img {
+  filter: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Optional Reveal on Hover */
+:root[data-ytb-enabled="true"][data-ytb-thumb="blur"][data-ytb-reveal-hover="true"] ytd-rich-item-renderer:hover ytd-thumbnail img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blur"][data-ytb-reveal-hover="true"] ytd-video-renderer:hover ytd-thumbnail img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blur"][data-ytb-reveal-hover="true"] ytd-compact-video-renderer:hover ytd-thumbnail img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blur"][data-ytb-reveal-hover="true"] ytd-grid-video-renderer:hover ytd-thumbnail img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blur"][data-ytb-reveal-hover="true"] ytd-playlist-video-renderer:hover ytd-thumbnail img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blur"][data-ytb-reveal-hover="true"] ytd-playlist-panel-video-renderer:hover ytd-thumbnail img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blur"][data-ytb-reveal-hover="true"] yt-lockup-view-model:hover yt-thumbnail-view-model img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blur"][data-ytb-reveal-hover="true"] yt-lockup-view-model:hover .yt-lockup-view-model__content-image img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blur"][data-ytb-reveal-hover="true"] ytd-thumbnail:hover img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blur"][data-ytb-reveal-hover="true"] yt-thumbnail-view-model:hover img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blur"][data-ytb-reveal-hover="true"] .ytp-videowall-still:hover .ytp-videowall-still-image,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blur"][data-ytb-reveal-hover="true"] .ytp-ce-video:hover .ytp-ce-covering-image {
+  filter: none !important;
+  transform: none !important;
+}
+
+:root[data-ytb-enabled="true"][data-ytb-thumb="blank"][data-ytb-reveal-hover="true"] ytd-rich-item-renderer:hover ytd-thumbnail img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blank"][data-ytb-reveal-hover="true"] ytd-video-renderer:hover ytd-thumbnail img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blank"][data-ytb-reveal-hover="true"] ytd-compact-video-renderer:hover ytd-thumbnail img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blank"][data-ytb-reveal-hover="true"] ytd-grid-video-renderer:hover ytd-thumbnail img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blank"][data-ytb-reveal-hover="true"] ytd-playlist-video-renderer:hover ytd-thumbnail img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blank"][data-ytb-reveal-hover="true"] ytd-playlist-panel-video-renderer:hover ytd-thumbnail img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blank"][data-ytb-reveal-hover="true"] yt-lockup-view-model:hover yt-thumbnail-view-model img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blank"][data-ytb-reveal-hover="true"] yt-lockup-view-model:hover .yt-lockup-view-model__content-image img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blank"][data-ytb-reveal-hover="true"] ytd-thumbnail:hover img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blank"][data-ytb-reveal-hover="true"] yt-thumbnail-view-model:hover img,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blank"][data-ytb-reveal-hover="true"] .ytp-videowall-still:hover .ytp-videowall-still-image,
+:root[data-ytb-enabled="true"][data-ytb-thumb="blank"][data-ytb-reveal-hover="true"] .ytp-ce-video:hover .ytp-ce-covering-image {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Suppress Inline Hover Animated Previews */
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"][data-ytb-hide-previews="true"] ytd-video-preview,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"][data-ytb-hide-previews="true"] #video-preview,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blur"][data-ytb-hide-previews="true"] ytd-moving-thumbnail-renderer,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"][data-ytb-hide-previews="true"] ytd-video-preview,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"][data-ytb-hide-previews="true"] #video-preview,
+:root[data-ytb-enabled="true"]:not([data-ytb-peek="true"]):not([data-ytb-trusted-channel="true"])[data-ytb-thumb="blank"][data-ytb-hide-previews="true"] ytd-moving-thumbnail-renderer {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Option 2: Complete Shorts Removal
+   ========================================================================== */
+
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytd-rich-shelf-renderer[is-shorts],
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytd-reel-shelf-renderer,
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytd-reel-item-renderer,
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytm-reel-shelf-renderer,
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytm-shorts-lockup-view-model,
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytm-shorts-lockup-view-model-v2,
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] grid-shelf-view-model:has(a[href*="/shorts/"]),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] grid-shelf-view-model:has(ytm-shorts-lockup-view-model),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] grid-shelf-view-model:has(ytm-shorts-lockup-view-model-v2),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytd-rich-section-renderer:has(a[href*="/shorts/"]),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytd-item-section-renderer:has(> #contents > ytd-reel-shelf-renderer),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytd-rich-item-renderer:has(a[href*="/shorts/"]),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytd-video-renderer:has(a[href*="/shorts/"]),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytd-grid-video-renderer:has(a[href*="/shorts/"]),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytd-compact-video-renderer:has(a[href*="/shorts/"]),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] yt-lockup-view-model:has(a[href*="/shorts/"]),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytd-guide-entry-renderer:has(a[title="Shorts"]),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytd-guide-entry-renderer:has(a[href^="/shorts"]),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] ytm-pivot-bar-item-renderer:has(.pivot-shorts),
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] yt-tab-shape[tab-title="Shorts"],
+:root[data-ytb-enabled="true"][data-ytb-shorts="true"] [data-ytb-hidden-shorts="true"] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   YouTube Playables Removal
+   ========================================================================== */
+
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] ytd-mini-game-card-view-model,
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] yt-mini-game-card-view-model,
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] ytd-playable-shelf-renderer,
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] ytm-playable-shelf-renderer,
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] ytd-rich-shelf-renderer:has(a[href*="/playables"]),
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] ytd-rich-section-renderer:has(a[href*="/playables"]),
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] grid-shelf-view-model:has(a[href*="/playables"]),
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] ytd-rich-item-renderer:has(a[href*="/playables"]),
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] ytd-video-renderer:has(a[href*="/playables"]),
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] yt-lockup-view-model:has(a[href*="/playables"]),
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] ytd-guide-entry-renderer:has(a[href*="/playables"]),
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] ytd-guide-entry-renderer:has(a[title="Playables"]),
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] ytd-mini-guide-entry-renderer:has(a[href*="/playables"]),
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] ytd-mini-guide-entry-renderer:has(a[title="Playables"]),
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] ytm-pivot-bar-item-renderer:has(a[href*="/playables"]),
+:root[data-ytb-enabled="true"][data-ytb-playables="true"] [data-ytb-hidden-playables="true"] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   YouTube Ad Removal
+   ========================================================================== */
+
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-ad-slot-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-in-feed-ad-layout-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-promoted-sparkles-web-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-promoted-sparkles-text-search-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-display-ad-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-banner-promo-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-video-masthead-ad-v3-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-primetime-promo-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-statement-banner-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-brand-video-singleton-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-brand-video-shelf-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-companion-slot-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-action-companion-ad-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-search-pyv-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-merch-shelf-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-player-legacy-desktop-watch-ads-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytm-promoted-sparkles-web-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytm-companion-ad-renderer,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] #masthead-ad,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] #player-ads,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ad-badge-view-model,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] feed-ad-metadata-view-model,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-rich-item-renderer:has(ytd-ad-slot-renderer),
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-rich-section-renderer:has(ytd-ad-slot-renderer),
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-rich-section-renderer:has(ytd-statement-banner-renderer),
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-rich-section-renderer:has(ytd-banner-promo-renderer),
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-rich-section-renderer:has(ytd-brand-video-shelf-renderer),
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-item-section-renderer:has(> #contents > ytd-ad-slot-renderer),
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-item-section-renderer:has(> #contents > ytd-promoted-sparkles-text-search-renderer),
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-item-section-renderer:has(> #contents > ytd-search-pyv-renderer),
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] .ytp-ad-image-overlay,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] .ytp-ad-text-overlay,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] .ytp-ad-overlay-slot,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] .ytp-featured-product,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] .ytp-suggested-action,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] .ytp-ad-action-interstitial-background-container,
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] tp-yt-paper-dialog:has(ytd-enforcement-message-view-model),
+:root[data-ytb-enabled="true"][data-ytb-ads="true"] ytd-enforcement-message-view-model {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Clean Sidebar & Subscriptions Extras (Posts, Mixes, Explore)
+   ========================================================================== */
+
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-backstage-post-thread-renderer,
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-post-renderer,
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-rich-item-renderer:has(ytd-post-renderer),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-rich-item-renderer:has(ytd-backstage-post-thread-renderer),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-rich-shelf-renderer:has(ytd-post-renderer),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-radio-renderer,
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-compact-radio-renderer,
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-rich-item-renderer:has(a[href*="&list=RD"]),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] yt-lockup-view-model:has(a[href*="&list=RD"]),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-compact-video-renderer:has(a[href*="&list=RD"]),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-guide-entry-renderer:has(a[href="/feed/trending"]),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-guide-entry-renderer:has(a[href="/feed/explore"]),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-guide-entry-renderer:has(a[href="/gaming"]),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-guide-entry-renderer:has(a[href="/podcasts"]),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-guide-entry-renderer:has(a[href="/feed/news_destination"]),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-guide-entry-renderer:has(a[href="/feed/storefront"]),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-guide-entry-renderer:has(a[href="/feed/courses_destination"]),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-guide-entry-renderer:has(a[href="/feed/fashion_destination"]),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-guide-entry-renderer:has(a[href="/feed/sports_destination"]),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] ytd-guide-section-renderer:has(a[href="/feed/trending"]),
+:root[data-ytb-enabled="true"][data-ytb-clean-extra="true"] [data-ytb-hidden-extra="true"] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Vanity Metrics & Keyword Filter
+   ========================================================================== */
+
+:root[data-ytb-enabled="true"][data-ytb-metrics="true"] #owner-sub-count,
+:root[data-ytb-enabled="true"][data-ytb-metrics="true"] #subscriber-count,
+:root[data-ytb-enabled="true"][data-ytb-metrics="true"] yt-formatted-string#owner-sub-count,
+:root[data-ytb-enabled="true"][data-ytb-metrics="true"] [data-ytb-metric-hidden="true"] {
+  display: none !important;
+}
+
+:root[data-ytb-enabled="true"] [data-ytb-hidden-keyword="true"] {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Recommended Distraction Shields
+   ========================================================================== */
+
+/* Hide Home Algorithmic Feed */
+:root[data-ytb-enabled="true"][data-ytb-home="true"] ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
+:root[data-ytb-enabled="true"][data-ytb-home="true"] ytd-browse[page-subtype="home"] #chips-wrapper,
+:root[data-ytb-enabled="true"][data-ytb-home="true"][data-ytb-is-home="true"] ytm-rich-grid-renderer {
+  display: none !important;
+}
+
+/* Hide Watch Sidebar ("Up Next" Recommendations) while keeping playlists & panels intact */
+:root[data-ytb-enabled="true"][data-ytb-sidebar="true"] ytd-watch-flexy #related,
+:root[data-ytb-enabled="true"][data-ytb-sidebar="true"] ytd-watch-next-secondary-results-renderer,
+:root[data-ytb-enabled="true"][data-ytb-sidebar="true"] ytm-watch ytm-item-section-renderer[section-identifier="related-items"] {
+  display: none !important;
+}
+
+:root[data-ytb-enabled="true"][data-ytb-sidebar="true"][data-ytb-notif-chat="true"] ytd-watch-flexy #secondary:not(:has(ytd-playlist-panel-renderer:not([hidden]))):not(:has(ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"])) {
+  display: none !important;
+}
+
+:root[data-ytb-enabled="true"][data-ytb-sidebar="true"][data-ytb-notif-chat="false"] ytd-watch-flexy #secondary:not(:has(ytd-playlist-panel-renderer:not([hidden]))):not(:has(#chat-container ytd-live-chat-frame)):not(:has(ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"])) {
+  display: none !important;
+}
+
+/* Disable End-Screen Recommendations & Pause Overlays */
+:root[data-ytb-enabled="true"][data-ytb-endscreens="true"] .ytp-endscreen-content,
+:root[data-ytb-enabled="true"][data-ytb-endscreens="true"] .ytp-ce-element,
+:root[data-ytb-enabled="true"][data-ytb-endscreens="true"] .ytp-ce-covering-overlay,
+:root[data-ytb-enabled="true"][data-ytb-endscreens="true"] .ytp-ce-shadow,
+:root[data-ytb-enabled="true"][data-ytb-endscreens="true"] .ytp-autonext-endscreen,
+:root[data-ytb-enabled="true"][data-ytb-endscreens="true"] .ytp-pause-overlay-container,
+:root[data-ytb-enabled="true"][data-ytb-endscreens="true"] .ytp-pause-overlay {
+  display: none !important;
+}
+
+/* Hide Comments (bypassed on Trusted Channels) */
+:root[data-ytb-enabled="true"]:not([data-ytb-trusted-channel="true"])[data-ytb-comments="true"] ytd-comments#comments,
+:root[data-ytb-enabled="true"]:not([data-ytb-trusted-channel="true"])[data-ytb-comments="true"] #comments.ytd-watch-flexy,
+:root[data-ytb-enabled="true"]:not([data-ytb-trusted-channel="true"])[data-ytb-comments="true"] ytm-comments-entry-point-header-renderer {
+  display: none !important;
+}
+
+/* Hide Notification Bell & Live Chat */
+:root[data-ytb-enabled="true"][data-ytb-notif-chat="true"] ytd-notification-topbar-button-renderer,
+:root[data-ytb-enabled="true"][data-ytb-notif-chat="true"] #chat-container,
+:root[data-ytb-enabled="true"][data-ytb-notif-chat="true"] ytd-live-chat-frame,
+:root[data-ytb-enabled="true"][data-ytb-notif-chat="true"] #chat {
+  display: none !important;
+}
+
+/* De-Clickbait / Calm Titles */
+:root[data-ytb-enabled="true"][data-ytb-declickbait="true"] #video-title,
+:root[data-ytb-enabled="true"][data-ytb-declickbait="true"] a#video-title-link,
+:root[data-ytb-enabled="true"][data-ytb-declickbait="true"] #video-title-link yt-formatted-string,
+:root[data-ytb-enabled="true"][data-ytb-declickbait="true"] .yt-lockup-metadata-view-model__title,
+:root[data-ytb-enabled="true"][data-ytb-declickbait="true"] ytd-watch-metadata h1 yt-formatted-string,
+:root[data-ytb-enabled="true"][data-ytb-declickbait="true"] ytd-watch-metadata h1 {
+  text-transform: lowercase !important;
+}
+
+/* ==========================================================================
+   Focus Home Card, Quick Peek Banner, Toast & Daily Limit Overlay
+   ========================================================================== */
+
+#ytb-focus-home {
+  display: none;
+  width: min(560px, calc(100% - 32px));
+  margin: 72px auto 32px;
+  padding: 28px 26px;
+  border-radius: 16px;
+  background: var(--ytb-card-bg);
+  border: 1px solid var(--ytb-card-border);
+  color: var(--ytb-card-text);
+  font-family: "YouTube Sans", "Roboto", system-ui, sans-serif;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+:root[data-ytb-enabled="true"][data-ytb-home="true"][data-ytb-is-home="true"] #ytb-focus-home {
+  display: block;
+}
+
+#ytb-focus-home .ytb-focus-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(99, 102, 241, 0.16);
+  color: #818cf8;
+  margin-bottom: 12px;
+}
+
+#ytb-focus-home h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+#ytb-focus-home p {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ytb-card-muted);
+}
+
+#ytb-focus-home .ytb-focus-notice {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: rgba(244, 63, 94, 0.12);
+  color: #fb7185;
+  border: 1px solid rgba(244, 63, 94, 0.25);
+}
+
+#ytb-focus-home .ytb-focus-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+#ytb-focus-home button,
+#ytb-focus-home a {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: opacity 0.15s ease;
+}
+
+#ytb-focus-home button:hover,
+#ytb-focus-home a:hover {
+  opacity: 0.88;
+}
+
+#ytb-focus-home .ytb-btn-primary {
+  background: var(--ytb-btn-bg);
+  color: var(--ytb-btn-text);
+}
+
+#ytb-focus-home .ytb-btn-secondary {
+  background: var(--ytb-btn-sec-bg);
+  color: var(--ytb-btn-sec-text);
+}
+
+#ytb-toast,
+#ytb-peek-banner {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483646;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #18181b;
+  color: #fafafa;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-family: "YouTube Sans", "Roboto", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+#ytb-peek-banner {
+  bottom: auto;
+  top: 68px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #312e81;
+  border-color: rgba(129, 140, 248, 0.45);
+}
+
+#ytb-peek-banner button {
+  border: none;
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #ffffff;
+  color: #1e1b4b;
+}
+
+#ytb-limit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: rgba(9, 9, 11, 0.92);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: "YouTube Sans", "Roboto", system-ui, sans-serif;
+}
+
+.ytb-limit-card {
+  width: min(440px, 100%);
+  padding: 28px 24px;
+  border-radius: 16px;
+  background: #141418;
+  border: 1px solid #27272a;
+  color: #f4f4f5;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+}
+
+.ytb-limit-card h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.ytb-limit-card p {
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: #a1a1aa;
+  line-height: 1.5;
+}
+
+.ytb-limit-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ytb-limit-actions button,
+.ytb-limit-actions a {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.ytb-limit-primary {
+  background: #6366f1;
+  color: #ffffff;
+}
+
+.ytb-limit-secondary {
+  background: #27272a;
+  color: #f4f4f5;
+}
+
+#ytb-toast[hidden],
+#ytb-peek-banner[hidden],
+#ytb-limit-overlay[hidden] {
+  display: none !important;
+}

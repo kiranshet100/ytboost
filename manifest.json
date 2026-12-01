@@ -1,0 +1,75 @@
+{
+  "manifest_version": 3,
+  "name": "YTBoost — Focus Mode for YouTube",
+  "short_name": "YTBoost",
+  "version": "1.1.0",
+  "description": "Focus Mode for YouTube: blur/blank thumbnails, remove Shorts, Playables & ads, hide feeds, set timers, schedules & keyword blocks.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "alarms",
+    "activeTab"
+  ],
+  "background": {
+    "service_worker": "src/background/service-worker.js"
+  },
+  "commands": {
+    "toggle-peek": {
+      "suggested_key": {
+        "default": "Alt+Shift+B"
+      },
+      "description": "Temporarily peek at hidden thumbnails on active YouTube tab"
+    }
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "YTBoost Focus Settings",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://m.youtube.com/*"
+      ],
+      "js": [
+        "src/shared/config.js",
+        "src/content/early-boot.js"
+      ],
+      "css": [
+        "src/content/focus-styles.css"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://m.youtube.com/*"
+      ],
+      "js": [
+        "src/content/ad-guard-main.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://m.youtube.com/*"
+      ],
+      "js": [
+        "src/shared/config.js",
+        "src/content/observer.js"
+      ],
+      "run_at": "document_end"
+    }
+  ]
+}
