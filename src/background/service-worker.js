@@ -100,12 +100,15 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
 });
 
 chrome.commands.onCommand.addListener((command) => {
-  if (command !== "toggle-peek") return;
-  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    if (chrome.runtime.lastError || !tabs || !tabs[0] || !tabs[0].id) return;
-    chrome.tabs.sendMessage(tabs[0].id, { type: "YTB_TOGGLE_PEEK" }, () => {
-      // Ignore tabs without content script (non-YouTube tabs)
-      void chrome.runtime.lastError;
-    });
-  });
+  if (command !== "toggle-peek" || !cfg) return;
+  chrome.tabs.query(
+    { active: true, currentWindow: true, url: cfg.YOUTUBE_URL_PATTERNS },
+    (tabs) => {
+      if (chrome.runtime.lastError || !tabs || !tabs[0] || !tabs[0].id) return;
+      if (!cfg.isYouTubePageUrl(tabs[0].url)) return;
+      chrome.tabs.sendMessage(tabs[0].id, { type: "YTB_TOGGLE_PEEK" }, () => {
+        void chrome.runtime.lastError;
+      });
+    }
+  );
 });

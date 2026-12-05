@@ -10,4 +10,4 @@ YTBoost processes all settings, schedules, keyword lists, trusted channel lists,
 - **Permissions**:
   - `storage`: Saves and syncs your extension preferences and daily watch budget.
   - `alarms`: Evaluates your configured Focus Schedule once per minute.
-  - `activeTab`: Reads the active YouTube channel name/handle only when you open the popup to let you trust a channel or toggle Quick Peek.
+  - Host access (`www.youtube.com`, `m.youtube.com` only): Applies Focus Mode shields and reads the active YouTube channel handle on YouTube tabs only; never reads or runs on any other domain.

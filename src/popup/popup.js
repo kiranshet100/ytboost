@@ -227,9 +227,14 @@
 
     const totalActive = countActiveProtections(s);
     const presetLabel = s.activePreset.charAt(0).toUpperCase() + s.activePreset.slice(1);
-    els.activeSummary.textContent = s.enabled
-      ? `${presetLabel} · ${totalActive} shield${totalActive === 1 ? "" : "s"} active`
-      : "Paused on YouTube";
+    const onYouTubeTab = Boolean(activeTabContext && activeTabContext.isYouTube);
+    if (!s.enabled) {
+      els.activeSummary.textContent = "Paused on YouTube";
+    } else if (onYouTubeTab) {
+      els.activeSummary.textContent = `${presetLabel} · ${totalActive} shield${totalActive === 1 ? "" : "s"} active`;
+    } else {
+      els.activeSummary.textContent = `${presetLabel} · ${totalActive} active · YouTube only`;
+    }
 
     const shieldsOnCount = FOCUS_SHIELD_KEYS.filter((k) => s[k]).length;
     els.shieldsCountBadge.textContent = `${shieldsOnCount}/${FOCUS_SHIELD_KEYS.length}`;
@@ -401,17 +406,24 @@
 
   function queryActiveTabContext() {
     if (typeof chrome === "undefined" || !chrome.tabs) return;
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      if ((chrome.runtime && chrome.runtime.lastError) || !tabs || !tabs[0] || !tabs[0].id) return;
-      const tabId = tabs[0].id;
-      chrome.tabs.sendMessage(tabId, { type: "YTB_GET_PAGE_CONTEXT" }, (resp) => {
-        if (chrome.runtime && chrome.runtime.lastError) return;
-        if (resp && resp.isYouTube) {
-          activeTabContext = Object.assign({ tabId }, resp);
-          renderChannelContext();
+    chrome.tabs.query(
+      { active: true, currentWindow: true, url: cfg.YOUTUBE_URL_PATTERNS },
+      (tabs) => {
+        if ((chrome.runtime && chrome.runtime.lastError) || !tabs || !tabs[0] || !tabs[0].id) {
+          return;
         }
-      });
-    });
+        const tab = tabs[0];
+        if (!cfg.isYouTubePageUrl(tab.url)) return;
+        chrome.tabs.sendMessage(tab.id, { type: "YTB_GET_PAGE_CONTEXT" }, (resp) => {
+          if (chrome.runtime && chrome.runtime.lastError) return;
+          if (resp && resp.isYouTube) {
+            activeTabContext = Object.assign({ tabId: tab.id }, resp);
+            renderChannelContext();
+            render();
+          }
+        });
+      }
+    );
   }
 
   // Tabs

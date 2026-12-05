@@ -5,6 +5,20 @@
   const LOCAL_CACHE_KEY = "__ytb_settings_cache_v1";
   const USAGE_STORAGE_KEY = "ytb_usage_v1";
   const SCHEDULE_STATE_KEY = "ytb_schedule_state_v1";
+  const YOUTUBE_URL_PATTERNS = ["*://www.youtube.com/*", "*://m.youtube.com/*"];
+
+  function isYouTubePageUrl(rawUrl) {
+    if (typeof rawUrl !== "string" || !rawUrl) return false;
+    try {
+      const parsed = new URL(rawUrl);
+      return (
+        (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+        (parsed.hostname === "www.youtube.com" || parsed.hostname === "m.youtube.com")
+      );
+    } catch (_err) {
+      return false;
+    }
+  }
 
   const PRESET_KEYS = [
     "enabled",
@@ -336,6 +350,7 @@
     LOCAL_CACHE_KEY,
     USAGE_STORAGE_KEY,
     SCHEDULE_STATE_KEY,
+    YOUTUBE_URL_PATTERNS,
     PRESET_KEYS,
     PRESETS,
     DEFAULT_RULES,
@@ -350,6 +365,7 @@
     extractShortsVideoId,
     isShortsPath,
     isPlayablesPath,
+    isYouTubePageUrl,
     isWithinSchedule,
     getLocalDateKey
   };
