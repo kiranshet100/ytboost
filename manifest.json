@@ -11,8 +11,11 @@
   },
   "permissions": [
     "storage",
-    "alarms",
-    "activeTab"
+    "alarms"
+  ],
+  "host_permissions": [
+    "*://www.youtube.com/*",
+    "*://m.youtube.com/*"
   ],
   "background": {
     "service_worker": "src/background/service-worker.js"
